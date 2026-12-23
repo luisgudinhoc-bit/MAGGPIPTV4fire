@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0, user-scalable=no">
+    <title>MAGG IPTV</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Tizen Webapis for Samsung TV (Loaded automatically on Tizen TV) -->
+    <script type="text/javascript" src="$WEBAPIS/webapis/webapis.js"></script>
+    <!-- Hls.js for desktop browser testing -->
+    <script src="assets/hls.min.js"></script>
+</head>
+<body>
+
+    <!-- 1. LOGIN VIEW -->
+    <div id="login-view" class="view active">
+        <div class="login-card">
+            <div class="app-brand">
+                <img src="icon.png" class="app-logo" alt="MAGG IPTV">
+                <h1>MAGG <span>IPTV</span></h1>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="input-server">Servidor / URL del Host:</label>
+                    <input type="text" id="input-server" class="input-field focusable" placeholder="http://tudominio.com:8080" autocomplete="off" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="input-username">Usuario:</label>
+                    <input type="text" id="input-username" class="input-field focusable" placeholder="Ingresa tu usuario" autocomplete="off" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="input-password">Contraseña:</label>
+                    <input type="password" id="input-password" class="input-field focusable" placeholder="••••••••" autocomplete="off" />
+                </div>
+
+                <button id="btn-login" class="btn-primary focusable">Conectar y Entrar</button>
+                <button id="btn-demo" class="btn-secondary focusable">Probar Modo Demo (Canales de Prueba)</button>
+                
+                <div id="login-status" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN HUB VIEW -->
+    <div id="main-view" class="view">
+        <!-- Top Navigation -->
+        <header class="top-navbar">
+            <div class="nav-brand">
+                <img src="icon.png" alt="Logo">
+                <span>MAGG IPTV</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn focusable active" data-section="live">📺 En Vivo</button>
+                <button class="tab-btn focusable" data-section="vod">🎬 Películas</button>
+                <button class="tab-btn focusable" data-section="series">🍿 Series</button>
+                <button class="tab-btn focusable" data-section="continue">⏱ Continuar Viendo</button>
+                <button id="btn-open-global-search" class="tab-btn focusable search-global-btn">🔍 Buscador TV</button>
+                <button id="btn-refresh-list" class="tab-btn focusable" title="Actualizar lista">🔄</button>
+                <button class="tab-btn focusable logout" data-section="logout">🚪 Salir</button>
+            </nav>
+            <div class="nav-right-info">
+                <div id="header-user-badge" class="header-user-badge" style="display:none;">
+                    <span id="header-user-text">👤 --</span>
+                </div>
+                <button id="btn-pc-fullscreen" class="tab-btn focusable pc-only-btn" title="Pantalla Completa (F)">⛶</button>
+                <div id="header-clock" class="header-clock">--:--</div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Sidebar: Categories -->
+            <aside id="category-sidebar" class="category-sidebar">
+                <div class="category-header">Categorías</div>
+                <div id="category-list" class="category-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </aside>
+
+            <!-- Grid & Controls Area -->
+            <main class="grid-container">
+                <!-- Search & Sorting Bar -->
+                <div class="search-sort-bar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-input" class="focusable search-input" placeholder="Filtrar categoría actual..." autocomplete="off">
+                        <button id="btn-clear-search" class="btn-clear-search">✕</button>
+                    </div>
+                    <div class="sort-box">
+                        <span id="items-count" class="items-count">0 títulos</span>
+                        <span class="sort-label">Ordenar:</span>
+                        <button class="sort-btn focusable active" data-sort="default">🔢 Original</button>
+                        <button class="sort-btn focusable" data-sort="added">🕒 Recientes</button>
+                        <button class="sort-btn focusable" data-sort="name">🔤 A - Z</button>
+                    </div>
+                </div>
+
+                <!-- Live TV EPG Preview Strip -->
+                <div id="live-browse-epg" class="live-browse-epg" style="display:none;">
+                    <div class="browse-epg-badge">🔴 AHORA</div>
+                    <div class="browse-epg-texts">
+                        <span id="browse-epg-channel" class="browse-epg-channel">Selecciona un canal</span>
+                        <span id="browse-epg-sep" class="browse-epg-sep">•</span>
+                        <span id="browse-epg-now" class="browse-epg-now">Guía de programación</span>
+                        <span id="browse-epg-next" class="browse-epg-next"></span>
+                    </div>
+                    <div class="browse-epg-progress">
+                        <div id="browse-epg-fill" class="browse-epg-fill" style="width:0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Streams Grid -->
+                <div id="channel-grid" class="channel-grid">
+                    <!-- Populated dynamically -->
+                </div>
+            </main>
+        </div>
+
+        <!-- Bottom Remote Control Hint Bar -->
+        <footer class="remote-hint-bar">
+            <div class="hint-chip"><span class="hint-key">▲▼◀▶</span> Navegar</div>
+            <div class="hint-chip"><span class="hint-key">OK</span> Seleccionar / Reproducir</div>
+            <div class="hint-chip"><span class="hint-key">🔴 Rojo</span> Buscador Global TV</div>
+            <div class="hint-chip"><span class="hint-key">CH ∧/∨</span> Zapping en vivo</div>
+            <div class="hint-chip"><span class="hint-key">↶ Atrás</span> Categorías / Salir</div>
+        </footer>
+    </div>
+
+    <!-- 3. SERIES DETAIL MODAL -->
+    <div id="series-modal" class="modal-backdrop">
+        <div class="series-detail-card">
+            <button id="btn-close-series" class="btn-close-modal focusable">✕</button>
+            
+            <div class="series-header">
+                <img id="series-cover" class="series-cover" src="" alt="" />
+                <div class="series-meta">
+                    <h2 id="series-title" class="series-title">Nombre de la Serie</h2>
+                    <div class="series-badges">
+                        <span id="series-genre" class="badge">Drama</span>
+                        <span id="series-rating" class="badge star">⭐ 8.5</span>
+                        <span id="series-release" class="badge">2024</span>
+                    </div>
+                    <p id="series-plot" class="series-plot">Sinopsis...</p>
+                </div>
+            </div>
+
+            <div class="series-seasons">
+                <div class="seasons-label">Temporadas:</div>
+                <div id="season-tabs" class="season-tabs">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="series-episodes-container">
+                <div class="episodes-label">Episodios:</div>
+                <div id="episodes-list" class="episodes-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3B. MOVIE (VOD) DETAIL MODAL -->
+    <div id="vod-modal" class="modal-backdrop">
+        <div class="vod-detail-card">
+            <button id="btn-close-vod" class="btn-close-modal focusable">✕</button>
+            <div class="vod-detail-body">
+                <div class="vod-detail-poster-wrap">
+                    <img id="vod-detail-poster" class="vod-detail-poster" src="" alt="" />
+                    <div id="vod-detail-poster-fallback" class="vod-detail-poster-fallback">🎬</div>
+                </div>
+                <div class="vod-detail-info">
+                    <h2 id="vod-detail-title" class="series-title">Título de la Película</h2>
+                    <div class="series-badges">
+                        <span id="vod-detail-rating" class="badge star">⭐ --</span>
+                        <span id="vod-detail-year" class="badge">----</span>
+                        <span id="vod-detail-duration" class="badge">-- min</span>
+                        <span id="vod-detail-genre" class="badge">Cine</span>
+                    </div>
+                    <p id="vod-detail-plot" class="vod-detail-plot">Cargando sinopsis...</p>
+                    <div id="vod-detail-credits" class="vod-detail-credits"></div>
+                    <div class="vod-detail-actions">
+                        <button id="btn-vod-play" class="btn-primary vod-play-btn focusable">▶ Reproducir Película</button>
+                        <button id="btn-vod-back" class="btn-secondary vod-back-btn focusable">↶ Volver al Catálogo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3C. GLOBAL TV SEARCH MODAL (WITH ON-SCREEN KEYBOARD) -->
+    <div id="search-modal" class="modal-backdrop">
+        <div class="search-modal-card">
+            <div class="search-modal-header">
+                <div class="search-modal-title">🔍 Buscador Global MAGG IPTV</div>
+                <button id="btn-close-gsearch" class="btn-close-modal focusable" style="position:static;">✕</button>
+            </div>
+            <div class="search-modal-body">
+                <!-- Left Column: Query, Filters & On-Screen TV Keyboard -->
+                <div class="gsearch-left">
+                    <div class="gsearch-query-box">
+                        <span class="gsearch-icon">🔍</span>
+                        <div id="gsearch-query-text" class="gsearch-query-text placeholder">Usa el teclado del control...</div>
+                    </div>
+                    <div class="gsearch-filters" id="gsearch-filters">
+                        <button class="gsearch-filter focusable active" data-filter="all">Todo</button>
+                        <button class="gsearch-filter focusable" data-filter="live">📺 En Vivo</button>
+                        <button class="gsearch-filter focusable" data-filter="vod">🎬 Películas</button>
+                        <button class="gsearch-filter focusable" data-filter="series">🍿 Series</button>
+                    </div>
+                    <div id="gsearch-keyboard" class="gsearch-keyboard">
+                        <!-- Built by JS -->
+                    </div>
+                </div>
+                <!-- Right Column: Results -->
+                <div class="gsearch-right">
+                    <div class="gsearch-results-bar">
+                        <span id="gsearch-status" class="gsearch-status">Escribe al menos 2 letras para buscar en todo el catálogo</span>
+                    </div>
+                    <div id="gsearch-results-grid" class="gsearch-results-grid">
+                        <!-- Results populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. FULLSCREEN PLAYER VIEW -->
+    <div id="player-view" class="view">
+        <object id="av-player" type="application/avplayer"></object>
+        <video id="main-video" playsinline></video>
+
+        <!-- Loading spinner -->
+        <div id="player-spinner" class="player-spinner">
+            <div class="spinner-wheel"></div>
+            <span>Cargando señal...</span>
+        </div>
+
+        <!-- Error display -->
+        <div id="player-error" class="player-error">
+            Error al conectar con el stream
+        </div>
+
+        <!-- Center Scrub / Action Indicator (Netflix pulse: ⏸ / ▶ / ⏪ -10s / ⏩ +10s) -->
+        <div id="center-action-indicator" class="center-action-indicator">
+            <div id="center-action-icon" class="center-action-icon">⏸</div>
+            <div id="center-action-text" class="center-action-text"></div>
+        </div>
+
+        <!-- =========================================================
+             A. NETFLIX / PRIME VIDEO VOD HUD (Movies & Series)
+             ========================================================= -->
+        <div id="player-vod-hud" class="player-hud vod-mode">
+            <!-- Top bar: Netflix Top Menu (Volver, Título, Audio & Subs, Reloj) -->
+            <div class="vod-top-bar">
+                <button id="vod-btn-back" class="hud-btn-back focusable" title="Regresar al título">
+                    <span class="back-arrow">←</span>
+                    <span id="vod-back-title">Volver</span>
+                </button>
+                <div class="vod-meta-info">
+                    <div id="vod-title" class="vod-title">Cargando título...</div>
+                    <div id="vod-subtitle" class="vod-subtitle">Episodio 1</div>
+                </div>
+                <div class="vod-top-right-actions">
+                    <button id="vod-btn-top-episodes" class="top-action-btn focusable" style="display:none;" title="Episodios">
+                        <span>📋 Episodios</span>
+                    </button>
+                    <button id="vod-btn-top-audio" class="top-action-btn focusable" title="Audio y Subtítulos">
+                        <span>💬 Audio y Subtítulos</span>
+                    </button>
+                    <div class="vod-top-clock" id="vod-clock">--:--</div>
+                </div>
+            </div>
+
+            <!-- Bottom Scrubber & Controls (Netflix style) -->
+            <div class="vod-bottom-bar">
+                <!-- Timeline progress bar -->
+                <div class="vod-timeline-container">
+                    <span id="time-current" class="vod-time">00:00</span>
+                    <div id="progress-bar-container" class="vod-progress-track focusable" tabindex="0">
+                        <div id="progress-bar-fill" class="vod-progress-fill">
+                            <div class="vod-progress-dot"></div>
+                        </div>
+                    </div>
+                    <span id="time-duration" class="vod-time">00:00</span>
+                </div>
+
+                <!-- Bottom action row -->
+                <div class="vod-actions-row">
+                    <div class="vod-actions-left">
+                        <button id="btn-rewind" class="vod-action-btn focusable" title="Retroceder 10s">
+                            <span>⏪ 10s</span>
+                        </button>
+                        <button id="btn-play-pause" class="vod-action-btn primary focusable" title="Pausar / Reproducir">
+                            <span id="icon-play-pause">⏸</span>
+                            <span id="text-play-pause">Pausar</span>
+                        </button>
+                        <button id="btn-forward" class="vod-action-btn focusable" title="Adelantar 10s">
+                            <span>⏩ 10s</span>
+                        </button>
+                    </div>
+                    <div class="vod-actions-right">
+                        <button id="btn-player-episodes" class="vod-action-btn focusable" style="display:none;" title="Ver Episodios">
+                            <span>📋 Episodios</span>
+                        </button>
+                        <button id="btn-audio" class="vod-action-btn focusable" title="Audio y Subtítulos">
+                            <span>💬 Audio y Subtítulos</span>
+                        </button>
+                        <button id="btn-next-ep" class="vod-action-btn focusable" style="display:none;" title="Siguiente Episodio">
+                            <span>⏭ Sig. Episodio</span>
+                        </button>
+                        <button id="btn-vod-fullscreen" class="vod-action-btn focusable pc-only-btn" title="Pantalla Completa (F)">
+                            <span>⛶</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-Player Episode Navigator Drawer (Netflix style) -->
+            <div id="vod-episodes-drawer" class="vod-episodes-drawer">
+                <div class="drawer-header">
+                    <div class="drawer-title">
+                        <span>📺</span>
+                        <span id="drawer-series-name">Episodios de la serie</span>
+                    </div>
+                    <button id="btn-close-drawer" class="drawer-close-btn focusable">✕ Cerrar</button>
+                </div>
+                <div id="player-episodes-list" class="drawer-episodes-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             B. TOTALPLAY LIVE TV HUD & QUICK GUIDE (Canales en Vivo)
+             ========================================================= -->
+        <div id="player-live-hud" class="player-hud live-mode">
+            <!-- PC Clickable Back Button for Live TV -->
+            <button id="live-btn-back" class="hud-btn-back live-btn-back focusable pc-only-btn" title="Volver a Canales (Esc)">
+                <span class="back-arrow">←</span>
+                <span>Volver a Canales</span>
+            </button>
+
+            <!-- Numeric Input Indicator Badge (e.g. 105) -->
+            <div id="live-channel-num-badge" class="live-channel-num-badge" style="display:none;">
+                <div class="num-badge-title">Canal</div>
+                <div id="live-channel-num-digits" class="num-badge-digits">--</div>
+            </div>
+
+            <!-- Double-back exit / Recall toast -->
+            <div id="live-toast" class="live-toast" style="display:none;">
+                <span id="live-toast-text">Presione Atrás nuevamente para salir</span>
+            </div>
+
+            <!-- Totalplay Bottom Channel Info Banner (with Live EPG!) -->
+            <div id="live-channel-banner" class="live-channel-banner">
+                <div class="banner-channel-badge">
+                    <img id="live-banner-logo" class="banner-logo" src="" alt="" style="display:none;" />
+                    <div class="banner-channel-num" id="live-banner-num">#--</div>
+                </div>
+                <div class="banner-channel-info">
+                    <div class="banner-title-row">
+                        <div class="banner-channel-title" id="live-banner-title">Cargando canal...</div>
+                        <span id="live-banner-category" class="banner-cat-tag">En Vivo</span>
+                    </div>
+                    <div id="live-banner-now" class="banner-epg-now">En Vivo • Cargando programación...</div>
+                    <div class="banner-epg-track">
+                        <div id="live-banner-epg-fill" class="banner-epg-fill" style="width:0%;"></div>
+                    </div>
+                    <div class="banner-channel-meta">
+                        <span id="live-banner-next" class="banner-epg-next"></span>
+                        <span class="banner-hint-text">▲▼ Mini-Guía • CH+/- Zapping • 🔵 Azul: Programación • ↶ Atrás: Salir</span>
+                    </div>
+                </div>
+                <div class="banner-right-meta">
+                    <div class="banner-clock" id="live-banner-clock">--:--</div>
+                    <div class="banner-live-tag">🔴 EN VIVO</div>
+                </div>
+            </div>
+
+            <!-- Live TV EPG Right Side Panel (Toggle via Blue / Info key) -->
+            <div id="live-epg-panel" class="live-epg-panel">
+                <div class="epg-panel-header">
+                    <div class="epg-panel-label">Programación del Canal</div>
+                    <div id="epg-panel-channel-title" class="epg-panel-ch-title">Canal</div>
+                </div>
+                <div id="epg-panel-list" class="epg-panel-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Totalplay Quick Channel Guide (Mini-Guía Lateral) -->
+            <div id="live-quick-guide" class="live-quick-guide">
+                <!-- Column 1: Categorías Grandes -->
+                <div class="quick-guide-categories">
+                    <div class="quick-guide-header">
+                        <span>📁</span>
+                        <span>Categorías</span>
+                    </div>
+                    <div id="quick-categories-list" class="quick-categories-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Column 2: Lista de Canales -->
+                <div class="quick-guide-channels">
+                    <div class="quick-guide-header">
+                        <span id="quick-current-cat-name">Todos los Canales</span>
+                        <span class="quick-guide-close-hint">▶ Cerrar</span>
+                    </div>
+                    <div id="quick-channels-list" class="quick-channels-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. TRACK SELECTOR MODAL (AUDIO & SUBTITLES) -->
+    <div id="track-modal" class="modal-backdrop">
+        <div class="track-modal-card">
+            <div class="track-modal-header">
+                <h3 id="track-modal-title">Seleccionar Pista</h3>
+                <button id="btn-close-track-modal" class="btn-close-modal focusable" onclick="document.getElementById('track-modal').classList.remove('active')">✕</button>
+            </div>
+            <div id="track-modal-list" class="track-modal-list">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- App Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

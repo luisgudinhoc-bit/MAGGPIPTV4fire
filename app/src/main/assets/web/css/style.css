@@ -1,0 +1,2288 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+:root {
+    --bg-main: #0a0f1d;
+    --bg-card: #151e32;
+    --bg-sidebar: #0f172a;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.45);
+    --focus-border: #38bdf8;
+    --danger: #ef4444;
+}
+
+body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+}
+
+/* View Container */
+.view {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.view.active {
+    display: flex;
+}
+
+/* Common Focusable Styling */
+.focusable {
+    outline: none;
+    transition: transform 0.1s ease, border-color 0.1s ease;
+    will-change: transform;
+}
+
+.focusable.focused, .focusable:focus {
+    transform: scale(1.04);
+    border-color: var(--focus-border) !important;
+    box-shadow: 0 0 15px var(--accent-glow) !important;
+    z-index: 10;
+}
+
+/* ==========================================================
+   LOGIN VIEW
+   ========================================================== */
+#login-view {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #1e293b 0%, #0a0f1d 85%);
+}
+
+.login-card {
+    width: 580px;
+    background: rgba(15, 23, 42, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    text-align: center;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.app-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+}
+
+.app-brand h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+}
+
+.app-brand span {
+    color: var(--accent);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.form-group label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: block;
+}
+
+.input-field {
+    width: 100%;
+    padding: 14px 18px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+}
+
+.input-field.focused {
+    border-color: var(--accent);
+}
+
+.btn-primary {
+    margin-top: 10px;
+    padding: 16px;
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    color: #fff;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    padding: 12px;
+    background: #334155;
+    color: #cbd5e1;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.status-msg {
+    min-height: 24px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+.status-msg.error { color: #f87171; }
+.status-msg.loading { color: var(--accent); }
+.status-msg.success { color: #4ade80; }
+
+/* ==========================================================
+   MAIN DASHBOARD VIEW
+   ========================================================== */
+#main-view {
+    flex-direction: column;
+}
+
+/* Top Navigation Bar */
+.top-navbar {
+    height: 70px;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.nav-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 15px;
+}
+
+.tab-btn {
+    padding: 10px 22px;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    color: #fff;
+    background: rgba(56, 189, 248, 0.15);
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+.tab-btn.logout {
+    color: #f87171;
+}
+
+/* Main Content Area */
+.main-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+/* Sidebar Categories */
+.category-sidebar {
+    width: 320px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+}
+
+.category-header {
+    padding: 20px 24px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.category-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.category-item {
+    text-align: left;
+    padding: 14px 18px;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.category-item.active {
+    background: #1e293b;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Grid & Search Area */
+.grid-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 20px 30px;
+}
+
+/* Search and Sort Toolbar */
+.search-sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 20px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: #111827;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 0 16px;
+    width: 440px;
+    position: relative;
+}
+
+.search-icon {
+    font-size: 18px;
+    margin-right: 10px;
+}
+
+.search-input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 16px;
+    padding: 12px 0;
+    width: 100%;
+}
+
+.search-input:focus, .search-box:focus-within {
+    border-color: var(--accent);
+}
+
+.btn-clear-search {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+    padding: 4px;
+}
+
+.sort-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sort-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.sort-btn {
+    padding: 8px 16px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sort-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Custom Scrollbars for Smart TV & Desktop */
+.category-list::-webkit-scrollbar,
+.channel-grid::-webkit-scrollbar,
+.episodes-list::-webkit-scrollbar {
+    width: 8px;
+}
+.category-list::-webkit-scrollbar-track,
+.channel-grid::-webkit-scrollbar-track,
+.episodes-list::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.4);
+    border-radius: 4px;
+}
+.category-list::-webkit-scrollbar-thumb,
+.channel-grid::-webkit-scrollbar-thumb,
+.episodes-list::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+.category-list::-webkit-scrollbar-thumb:hover,
+.channel-grid::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+.items-count {
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+
+/* Channel & Stream Grid */
+.channel-grid {
+    flex: 1;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    display: grid;
+    /* Fixed poster dimensions: 190px wide x 320px tall */
+    grid-template-columns: repeat(auto-fill, 190px);
+    grid-auto-rows: 320px;
+    gap: 20px;
+    align-content: start;
+    justify-content: start;
+    padding: 10px 10px 40px 10px;
+    scroll-behavior: auto;
+}
+
+/* Live TV mode: 16:9 wider cards */
+.channel-grid.live-mode {
+    grid-template-columns: repeat(auto-fill, 230px);
+    grid-auto-rows: 175px;
+    gap: 20px;
+}
+
+.channel-card {
+    width: 190px;
+    height: 320px;
+    min-width: 190px;
+    min-height: 320px;
+    max-width: 190px;
+    max-height: 320px;
+    background: var(--bg-card);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.channel-grid.live-mode .channel-card {
+    width: 230px;
+    height: 175px;
+    min-width: 230px;
+    min-height: 175px;
+    max-width: 230px;
+    max-height: 175px;
+}
+
+.card-poster {
+    width: 100%;
+    height: 250px; /* Fixed height so it never collapses */
+    min-height: 250px;
+    max-height: 250px;
+    background: #0b1120;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.channel-grid.live-mode .card-poster {
+    height: 120px;
+    min-height: 120px;
+    max-height: 120px;
+}
+
+.card-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: relative;
+    z-index: 2;
+}
+
+.channel-grid.live-mode .card-poster img {
+    object-fit: contain;
+    padding: 10px;
+}
+
+.card-placeholder {
+    position: absolute;
+    font-size: 40px;
+    color: #1e293b;
+    z-index: 1;
+}
+
+.card-num {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    z-index: 3;
+}
+
+.card-badge-date {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #e2e8f0;
+    z-index: 3;
+}
+
+.card-title {
+    height: 70px;
+    min-height: 70px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f1f5f9;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+    box-sizing: border-box;
+}
+
+.channel-grid.live-mode .card-title {
+    height: 55px;
+    min-height: 55px;
+    font-size: 14px;
+    padding: 8px 12px;
+}
+
+/* ==========================================================
+   SERIES DETAIL MODAL
+   ========================================================== */
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-backdrop.active {
+    display: flex;
+}
+
+.series-detail-card {
+    width: 1100px;
+    max-height: 85vh;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.btn-close-modal {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.series-header {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 24px;
+}
+
+.series-cover {
+    width: 180px;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.series-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.series-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+}
+
+.series-badges {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.badge {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.badge.star {
+    background: rgba(234, 179, 8, 0.2);
+    border-color: #eab308;
+    color: #fde047;
+    font-weight: 700;
+}
+
+.series-plot {
+    color: #94a3b8;
+    font-size: 15px;
+    line-height: 1.6;
+    max-height: 90px;
+    overflow-y: auto;
+}
+
+/* Season selector */
+.series-seasons {
+    margin-bottom: 18px;
+}
+
+.seasons-label, .episodes-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.season-tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+}
+
+.season-btn {
+    padding: 8px 20px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.season-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Episode list */
+.series-episodes-container {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.episodes-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 8px;
+}
+
+.episode-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    color: #f1f5f9;
+    cursor: pointer;
+}
+
+.episode-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.episode-play-icon {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ==========================================================
+   FULLSCREEN PLAYER VIEW & NATIVE HARDWARE TRANSPARENCY
+   ========================================================== */
+html.player-active,
+body.player-active,
+body.player-active .view.active,
+body.player-active #player-view {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+#player-view {
+    background: transparent !important;
+    background-color: transparent !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#av-player {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    display: none;
+}
+
+#main-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    object-fit: contain;
+    display: none;
+}
+
+body.html5-player-active #player-view {
+    background: #000 !important;
+    background-color: #000 !important;
+}
+
+/* ==========================================================
+   CENTER ACTION INDICATOR (Netflix / Prime Video Pulse)
+   ========================================================== */
+.center-action-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: rgba(10, 15, 29, 0.88);
+    border: 2px solid var(--accent);
+    color: #fff;
+    padding: 20px 36px;
+    border-radius: 50px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.85);
+    z-index: 55;
+    pointer-events: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.center-action-indicator.pulse {
+    display: flex;
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.center-action-icon {
+    font-size: 34px;
+    color: var(--accent);
+    line-height: 1;
+}
+
+.center-action-text {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+}
+
+/* ==========================================================
+   A. NETFLIX / PRIME VIDEO VOD HUD (Películas y Series)
+   ========================================================== */
+.player-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 20;
+}
+
+.player-hud.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.vod-mode {
+    background: linear-gradient(to bottom, 
+        rgba(0,0,0,0.85) 0%, 
+        rgba(0,0,0,0.3) 20%, 
+        transparent 35%, 
+        transparent 65%, 
+        rgba(0,0,0,0.6) 80%, 
+        rgba(0,0,0,0.94) 100%
+    );
+}
+
+.vod-top-bar {
+    position: absolute;
+    top: 35px;
+    left: 55px;
+    right: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 25;
+}
+
+.hud-btn-back {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.hud-btn-back.focused, .hud-btn-back:focus,
+.top-action-btn.focused, .top-action-btn:focus,
+.vod-action-btn.focused, .vod-action-btn:focus {
+    background: #ffffff !important;
+    color: #0a0f1d !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.9) !important;
+    transform: scale(1.08);
+}
+
+.vod-meta-info {
+    flex: 1;
+    margin-left: 24px;
+    display: flex;
+    flex-direction: column;
+}
+
+.vod-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.vod-subtitle {
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.vod-top-clock {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.vod-top-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.top-action-btn {
+    padding: 9px 18px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.vod-bottom-bar {
+    position: absolute;
+    bottom: 35px;
+    left: 55px;
+    right: 55px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 25;
+}
+
+.vod-timeline-container {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+}
+
+.vod-time {
+    font-size: 16px;
+    font-weight: 800;
+    color: #f1f5f9;
+    min-width: 60px;
+}
+
+.vod-progress-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    transition: height 0.15s ease;
+}
+
+.vod-progress-track.focused, .vod-progress-track:focus {
+    height: 12px;
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.vod-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 100%);
+    border-radius: 4px;
+    position: relative;
+}
+
+.vod-progress-dot {
+    position: absolute;
+    right: -7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+}
+
+.vod-actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.vod-actions-left, .vod-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.vod-action-btn {
+    padding: 10px 22px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.vod-action-btn.primary {
+    background: var(--accent);
+    color: #0a0f1d;
+    border-color: transparent;
+}
+
+.vod-action-btn.primary.focused, .vod-action-btn.primary:focus {
+    background: #fff;
+    color: #0a0f1d;
+    box-shadow: 0 0 25px var(--accent-glow) !important;
+}
+
+/* Netflix style Episodes Drawer */
+.vod-episodes-drawer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 15, 29, 0.97);
+    border-top: 2px solid rgba(56, 189, 248, 0.4);
+    padding: 25px 55px 35px 55px;
+    z-index: 70;
+    display: none;
+    box-shadow: 0 -15px 45px rgba(0, 0, 0, 0.85);
+}
+
+.vod-episodes-drawer.active {
+    display: block;
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.drawer-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.drawer-close-btn {
+    padding: 8px 18px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.drawer-episodes-list {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 10px 0;
+    scroll-behavior: auto;
+}
+
+.drawer-ep-card {
+    min-width: 220px;
+    max-width: 220px;
+    height: 120px;
+    background: #151e32;
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.drawer-ep-card.now-playing {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+}
+
+.drawer-ep-num {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.drawer-ep-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 4px;
+}
+
+.drawer-ep-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+}
+
+.drawer-ep-card.now-playing .drawer-ep-badge {
+    background: var(--accent);
+    color: #0a0f1d;
+}
+
+/* ==========================================================
+   B. TOTALPLAY LIVE TV HUD & QUICK GUIDE (Canales en Vivo)
+   ========================================================== */
+.live-channel-num-badge {
+    position: absolute;
+    top: 40px;
+    right: 50px;
+    background: rgba(10, 15, 29, 0.95);
+    border: 3px solid var(--accent);
+    border-radius: 16px;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 80;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+    animation: fadeIn 0.15s ease;
+}
+
+.num-badge-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.num-badge-digits {
+    font-size: 38px;
+    font-weight: 900;
+    color: #fff;
+    min-width: 60px;
+    text-align: center;
+    letter-spacing: 3px;
+}
+
+.live-toast {
+    position: absolute;
+    bottom: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 30px;
+    padding: 14px 32px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+    z-index: 85;
+    pointer-events: none;
+    animation: fadeIn 0.2s ease;
+}
+
+.live-channel-banner {
+    position: absolute;
+    bottom: 30px;
+    left: 45px;
+    right: 45px;
+    min-height: 112px;
+    background: rgba(10, 15, 29, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 16px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
+    z-index: 25;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+
+.live-channel-banner.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.banner-channel-badge {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.banner-logo {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px;
+}
+
+.banner-channel-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 50px;
+}
+
+.banner-channel-info {
+    flex: 1;
+    margin-left: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.banner-channel-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.banner-channel-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+.banner-cat-tag {
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.banner-hint-text {
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.banner-right-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.banner-clock {
+    font-size: 22px;
+    font-weight: 800;
+    color: #e2e8f0;
+}
+
+.banner-live-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ef4444;
+    letter-spacing: 0.5px;
+}
+
+/* Totalplay Quick Guide (Split Screen Left Drawer) */
+.live-quick-guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 640px;
+    background: rgba(10, 15, 29, 0.96);
+    border-right: 2px solid rgba(56, 189, 248, 0.4);
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.92);
+    display: none;
+    flex-direction: row;
+    z-index: 60;
+    pointer-events: auto;
+}
+
+.live-quick-guide.active {
+    display: flex;
+}
+
+.quick-guide-categories {
+    width: 250px;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.quick-guide-channels {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.quick-guide-header {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 8px;
+}
+
+.quick-guide-close-hint {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.quick-categories-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px;
+}
+
+.quick-cat-item {
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.quick-cat-item.active {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+}
+
+.quick-channels-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 12px;
+}
+
+.quick-chan-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    border: 2px solid transparent;
+    margin-bottom: 6px;
+    background: rgba(30, 41, 59, 0.5);
+}
+
+.quick-chan-item.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.15);
+}
+
+.quick-chan-num {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 38px;
+}
+
+.quick-chan-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Track Selector Modal */
+.track-modal-card {
+    width: 500px;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9);
+}
+
+.track-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.track-modal-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.track-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.track-item {
+    padding: 14px 18px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: #f1f5f9;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Card Progress Bar for Continuar Viendo */
+.card-progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 4;
+}
+
+.card-progress-fill {
+    height: 100%;
+    background: #ef4444; /* Netflix Red */
+}
+
+/* Spinner & Error Overlay */
+.player-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    z-index: 15;
+    pointer-events: none;
+}
+
+.live-btn-back {
+    position: absolute;
+    top: 32px;
+    left: 45px;
+    z-index: 45;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.live-btn-back.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.spinner-wheel {
+    width: 60px;
+    height: 60px;
+    border: 6px solid rgba(255, 255, 255, 0.1);
+    border-top: 6px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.player-error {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(239, 68, 68, 0.9);
+    color: #fff;
+    padding: 18px 30px;
+    border-radius: 12px;
+    font-weight: 600;
+    display: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Loading & Empty states */
+.loading-state, .empty-state, .error-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+.error-state { color: #f87171; }
+
+/* ==========================================================
+   UPGRADED UI: CLOCK, USER BADGE, HINT BAR & SKELETONS
+   ========================================================== */
+.nav-right-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-user-badge {
+    display: flex;
+    align-items: center;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+.header-clock {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+}
+
+.search-global-btn {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+}
+
+.card-badge-rating {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(234, 179, 8, 0.45);
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde047;
+    z-index: 3;
+}
+
+.remote-hint-bar {
+    height: 38px;
+    background: var(--bg-sidebar);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 36px;
+    gap: 24px;
+    flex-shrink: 0;
+}
+
+.hint-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.hint-key {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+/* Skeleton Loaders */
+@keyframes maggPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.skeleton-cat {
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: #151e32;
+    margin-bottom: 6px;
+    animation: maggPulse 1.3s infinite;
+}
+
+.skeleton-card {
+    width: 190px;
+    height: 320px;
+    background: #151e32;
+    border-radius: 14px;
+    overflow: hidden;
+    animation: maggPulse 1.3s infinite;
+}
+
+.skeleton-card.live {
+    width: 230px;
+    height: 175px;
+}
+
+.skeleton-poster {
+    width: 100%;
+    height: 250px;
+    background: #1e293b;
+}
+
+.skeleton-card.live .skeleton-poster {
+    height: 120px;
+}
+
+.skeleton-title {
+    padding: 14px 12px;
+}
+
+.skeleton-line {
+    height: 14px;
+    background: #334155;
+    border-radius: 4px;
+}
+
+/* Live Browse EPG Strip */
+.live-browse-epg {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 10px 18px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+
+.browse-epg-badge {
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+}
+
+.browse-epg-texts {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+}
+
+.browse-epg-channel {
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.browse-epg-sep {
+    margin: 0 8px;
+    color: #64748b;
+}
+
+.browse-epg-now {
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.browse-epg-next {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.browse-epg-progress {
+    width: 160px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.browse-epg-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #0284c7);
+    transition: width 0.3s ease;
+}
+
+/* ==========================================================
+   MOVIE (VOD) DETAIL MODAL
+   ========================================================== */
+.vod-detail-card {
+    width: 980px;
+    max-height: 82vh;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    position: relative;
+}
+
+.vod-detail-body {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+}
+
+.vod-detail-poster-wrap {
+    width: 260px;
+    height: 390px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #151e32;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vod-detail-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vod-detail-poster-fallback {
+    font-size: 72px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.vod-detail-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.vod-detail-plot {
+    color: #cbd5e1;
+    font-size: 16px;
+    line-height: 1.6;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.vod-detail-credits {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.vod-detail-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.vod-play-btn, .vod-back-btn {
+    padding: 14px 28px;
+    margin-top: 0;
+}
+
+/* ==========================================================
+   GLOBAL TV SEARCH MODAL
+   ========================================================== */
+.search-modal-card {
+    width: 1420px;
+    height: 820px;
+    background: #0a0f1d;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.92);
+}
+
+.search-modal-header {
+    height: 68px;
+    padding: 0 28px;
+    background: #0f172a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.search-modal-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.search-modal-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.gsearch-left {
+    width: 540px;
+    padding: 24px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    background: #0f172a;
+}
+
+.gsearch-query-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #151e32;
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 14px 18px;
+}
+
+.gsearch-icon { font-size: 20px; }
+
+.gsearch-query-text {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    min-height: 28px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gsearch-query-text.placeholder {
+    color: #64748b;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.gsearch-filters {
+    display: flex;
+    gap: 8px;
+}
+
+.gsearch-filter {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: #1e293b;
+    border: 2px solid transparent;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gsearch-filter.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.gsearch-keyboard {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.kb-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.kb-key {
+    min-width: 44px;
+    height: 48px;
+    background: #151e32;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-key.kb-space {
+    flex: 1;
+    min-width: 180px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.kb-key.kb-clear, .kb-key.kb-del {
+    min-width: 85px;
+    font-size: 13px;
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.gsearch-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 20px 24px;
+}
+
+.gsearch-results-bar {
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 16px;
+}
+
+.gsearch-status {
+    font-size: 16px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.gsearch-results-grid {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 165px);
+    grid-auto-rows: 260px;
+    gap: 16px;
+    align-content: start;
+    padding: 6px;
+}
+
+.gsearch-card {
+    width: 165px;
+    height: 260px;
+    background: #151e32;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.gsearch-poster {
+    width: 100%;
+    height: 195px;
+    background: #0b1120;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.gsearch-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: relative;
+    z-index: 2;
+}
+
+.gsearch-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    z-index: 3;
+}
+
+.gsearch-badge.live { background: #ef4444; }
+.gsearch-badge.vod { background: #0284c7; }
+.gsearch-badge.series { background: #7c3aed; }
+
+.gsearch-card-title {
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f8fafc;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ==========================================================
+   PLAYER LIVE EPG BANNER & SIDE PANEL
+   ========================================================== */
+.banner-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.banner-epg-now {
+    font-size: 15px;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.banner-epg-track {
+    width: 100%;
+    max-width: 680px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+.banner-epg-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #06b6d4);
+    transition: width 0.3s ease;
+}
+
+.banner-epg-next {
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-right: 14px;
+}
+
+.live-epg-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 440px;
+    background: rgba(10, 15, 29, 0.96);
+    border-left: 2px solid rgba(56, 189, 248, 0.4);
+    box-shadow: -20px 0 50px rgba(0, 0, 0, 0.92);
+    display: none;
+    flex-direction: column;
+    z-index: 60;
+}
+
+.live-epg-panel.active {
+    display: flex;
+}
+
+.epg-panel-header {
+    padding: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.epg-panel-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 6px;
+}
+
+.epg-panel-ch-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.epg-panel-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.epg-panel-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+}
+
+.epg-panel-item.now {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+.epg-panel-time {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 72px;
+}
+
+.epg-panel-info {
+    flex: 1;
+}
+
+.epg-panel-prog {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.epg-panel-range {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.epg-panel-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.epg-panel-bar-fill {
+    height: 100%;
+    background: var(--accent);
+}
+
+/* ==========================================================
+   PC DESKTOP ERGONOMICS: MOUSE HOVER & RESPONSIVE VIEWPORTS
+   ========================================================== */
+.channel-card:hover,
+.gsearch-card:hover,
+.category-item:hover,
+.tab-btn:hover,
+.sort-btn:hover,
+.episode-item:hover,
+.quick-chan-item:hover,
+.quick-cat-item:hover,
+.kb-key:hover,
+.gsearch-filter:hover {
+    border-color: rgba(56, 189, 248, 0.75);
+}
+
+.channel-card:hover {
+    transform: translateY(-2px);
+}
+
+.series-detail-card,
+.vod-detail-card,
+.search-modal-card {
+    max-width: 94vw;
+    max-height: 92vh;
+}
+
+@media (max-width: 1650px) {
+    .top-navbar {
+        padding: 0 20px;
+        height: 62px;
+    }
+    .nav-brand {
+        font-size: 18px;
+        gap: 8px;
+    }
+    .nav-brand img {
+        width: 30px;
+        height: 30px;
+    }
+    .nav-tabs {
+        gap: 6px;
+    }
+    .tab-btn {
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+    .header-user-badge {
+        display: none !important;
+    }
+    .header-clock {
+        font-size: 16px;
+    }
+    .category-sidebar {
+        width: 245px;
+    }
+    .category-item {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+    .grid-container {
+        padding: 14px 20px;
+    }
+    .search-box {
+        width: 280px;
+    }
+    .sort-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    .search-modal-card {
+        width: 94vw;
+        height: 88vh;
+    }
+    .gsearch-left {
+        width: 440px;
+        padding: 16px;
+    }
+    .kb-key {
+        min-width: 36px;
+        height: 40px;
+        font-size: 14px;
+    }
+    .vod-detail-card {
+        width: 90vw;
+        padding: 26px;
+    }
+    .series-detail-card {
+        width: 92vw;
+        padding: 26px;
+    }
+    .live-quick-guide {
+        width: 540px;
+        max-width: 85vw;
+    }
+    .quick-guide-categories {
+        width: 200px;
+    }
+    .live-epg-panel {
+        width: 380px;
+        max-width: 80vw;
+    }
+    .remote-hint-bar {
+        padding: 0 18px;
+        gap: 14px;
+    }
+}
