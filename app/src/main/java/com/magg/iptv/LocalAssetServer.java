@@ -30,12 +30,18 @@ public class LocalAssetServer {
     private static final Pattern M3U8_URI_PATTERN = Pattern.compile("URI=\"([^\"]+)\"");
 
     private final AssetManager assets;
+    private final double viewportScale;
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private volatile boolean running = false;
     private ServerSocket serverSocket;
 
     public LocalAssetServer(AssetManager assets) {
+        this(assets, 0.5);
+    }
+
+    public LocalAssetServer(AssetManager assets, double viewportScale) {
         this.assets = assets;
+        this.viewportScale = (viewportScale > 0.05 && viewportScale <= 4.0) ? viewportScale : 0.5;
     }
 
     public void start() throws IOException {
@@ -121,6 +127,14 @@ public class LocalAssetServer {
     private void serveAsset(OutputStream out, String assetPath) throws IOException {
         try (InputStream is = assets.open(assetPath)) {
             byte[] data = readAllBytes(is);
+            if ("web/index.html".equals(assetPath)) {
+                String html = new String(data, StandardCharsets.UTF_8);
+                String scaleStr = String.format(java.util.Locale.US, "%.4f", viewportScale);
+                String metaReplacement = "<meta id=\"viewport-meta\" name=\"viewport\" content=\"width=1920, initial-scale="
+                        + scaleStr + ", minimum-scale=" + scaleStr + ", maximum-scale=" + scaleStr + ", user-scalable=no\">";
+                html = html.replaceFirst("<meta[^>]*name=\"viewport\"[^>]*>", metaReplacement);
+                data = html.getBytes(StandardCharsets.UTF_8);
+            }
             sendBytes(out, 200, "OK", guessMime(assetPath), data, true);
         } catch (IOException e) {
             byte[] notFound = "Not Found".getBytes(StandardCharsets.UTF_8);

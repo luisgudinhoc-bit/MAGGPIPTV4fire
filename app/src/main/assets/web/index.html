@@ -2,8 +2,41 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=1920, initial-scale=1.0, user-scalable=no">
+    <meta id="viewport-meta" name="viewport" content="width=1920, initial-scale=1.0, user-scalable=no">
     <title>MAGG IPTV</title>
+    <script>
+    (function() {
+        if (typeof window.AndroidPlayer !== 'undefined') {
+            window.__fitAndroidScreen = function() {
+                var w = window.innerWidth || document.documentElement.clientWidth;
+                var h = window.innerHeight || document.documentElement.clientHeight;
+                if (!w || !h) return;
+                if (Math.abs(w - 1920) <= 40) {
+                    document.documentElement.className = document.documentElement.className.replace(/\bandroid-tv-scaled\b/g, '');
+                    if (document.body) {
+                        document.body.style.webkitTransform = '';
+                        document.body.style.transform = '';
+                    }
+                    return;
+                }
+                if (document.documentElement.className.indexOf('android-tv-scaled') === -1) {
+                    document.documentElement.className += ' android-tv-scaled';
+                }
+                if (document.body) {
+                    var sx = w / 1920;
+                    var sy = h / 1080;
+                    document.body.style.webkitTransformOrigin = '0 0';
+                    document.body.style.transformOrigin = '0 0';
+                    document.body.style.webkitTransform = 'scale(' + sx + ', ' + sy + ')';
+                    document.body.style.transform = 'scale(' + sx + ', ' + sy + ')';
+                }
+            };
+            document.addEventListener('DOMContentLoaded', window.__fitAndroidScreen);
+            window.addEventListener('load', window.__fitAndroidScreen);
+            window.addEventListener('resize', window.__fitAndroidScreen);
+        }
+    })();
+    </script>
     <link rel="stylesheet" href="css/style.css">
     <!-- Tizen Webapis for Samsung TV (Loaded automatically on Tizen TV) -->
     <script type="text/javascript" src="$WEBAPIS/webapis/webapis.js"></script>

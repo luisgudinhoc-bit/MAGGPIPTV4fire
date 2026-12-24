@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.SurfaceView;
 import android.view.View;
@@ -17,6 +19,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
@@ -27,6 +30,7 @@ import androidx.media3.common.Player;
 import androidx.media3.common.TrackGroup;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.Tracks;
+import androidx.media3.common.VideoSize;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
@@ -74,8 +78,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_main);
+        applyFullscreen();
 
         surfaceView = findViewById(R.id.exo_surface);
         surfaceView.setVisibility(View.INVISIBLE);
@@ -83,6 +89,7 @@ public class MainActivity extends Activity {
         webView = findViewById(R.id.web_view);
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        webView.setInitialScale(0);
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -92,11 +99,22 @@ public class MainActivity extends Activity {
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         ws.setUseWideViewPort(true);
         ws.setLoadWithOverviewMode(true);
+        ws.setSupportZoom(false);
+        ws.setBuiltInZoomControls(false);
+        ws.setTextZoom(100);
         ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
         ws.setUserAgentString(USER_AGENT);
 
         webView.addJavascriptInterface(new AndroidPlayerBridge(), "AndroidPlayer");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (view != null) {
+                    view.evaluateJavascript("if(window.__fitAndroidScreen)window.__fitAndroidScreen();", null);
+                }
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onConsoleMessage(ConsoleMessage cm) {
@@ -104,7 +122,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        assetServer = new LocalAssetServer(getAssets());
+        DisplayMetrics dm = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+        double dpWidth = dm.widthPixels / (double) Math.max(1.0f, dm.density);
+        double viewportScale = dpWidth / 1920.0;
+
+        assetServer = new LocalAssetServer(getAssets(), viewportScale);
         try {
             assetServer.start();
         } catch (Exception e) {
@@ -113,6 +136,25 @@ public class MainActivity extends Activity {
 
         webView.loadUrl("http://127.0.0.1:" + LocalAssetServer.PORT + "/index.html");
         webView.requestFocus();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyFullscreen();
+        }
+    }
+
+    private void applyFullscreen() {
+        View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
     private void ensurePlayer() {
@@ -151,6 +193,27 @@ public class MainActivity extends Activity {
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
                 emitPlayerEvent(isPlaying ? "playing" : "paused", 0, 0, "");
+            }
+
+            @Override
+            public void onVideoSizeChanged(VideoSize videoSize) {
+                if (videoSize.width <= 0 || videoSize.height <= 0 || surfaceView == null) return;
+                View parent = (View) surfaceView.getParent();
+                if (parent == null) return;
+                int cw = parent.getWidth();
+                int ch = parent.getHeight();
+                if (cw <= 0 || ch <= 0) return;
+                float videoAspect = (videoSize.width * videoSize.pixelWidthHeightRatio) / (float) videoSize.height;
+                float viewAspect = cw / (float) ch;
+                int targetW = cw;
+                int targetH = ch;
+                if (videoAspect > viewAspect) {
+                    targetH = Math.round(cw / videoAspect);
+                } else {
+                    targetW = Math.round(ch * videoAspect);
+                }
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(targetW, targetH, Gravity.CENTER);
+                surfaceView.setLayoutParams(lp);
             }
 
             @Override
